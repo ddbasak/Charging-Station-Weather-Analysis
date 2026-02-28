@@ -6,7 +6,6 @@ from haversine import haversine
 import requests
 from io import BytesIO
 
-# Şarj istasyonları verisini URL'den çekme
 geojson_url = "https://data.ibb.gov.tr/dataset/79b0e26e-e923-498b-a675-453382274178/resource/726e9d82-37f7-4142-8fa0-4f70a5530188/download/sarj_istasyonlari.geojson"
 response = requests.get(geojson_url)
 sarj_gdf = gpd.read_file(BytesIO(response.content))
@@ -90,7 +89,6 @@ for _, row in sarj_gdf.iterrows():
 
 print("Şarj istasyonları haritaya eklendi.")
 
-#---
 import re
 
 # Hava istasyonlarının koordinatları
@@ -139,15 +137,13 @@ semt_coords = {
 with open("harita.html", "r", encoding="utf-8") as f:
     html_content = f.read()
 
-# Folium harita değişken adını bul (örneğin map_abc123456 gibi)
+# Folium harita değişken adını bul 
 match = re.search(r"var (map_[a-f0-9]+) = L\.map", html_content)
 if match:
     map_var = match.group(1)
 
-    # <option> HTML elemanlarını oluştur
     select_options = ''.join([f'<option value="{s}">{s}</option>' for s in semt_coords])
 
-    # JavaScript + HTML kutusu
     js_code = f"""
 <script>
 var map = window.{map_var};
@@ -176,10 +172,9 @@ function zoomToDistrict() {{
 </div>
 """
 
-    # </body> etiketi öncesine JavaScript kodunu göm
     html_content = html_content.replace("</body>", js_code + "\n</body>")
 
-    # Yeni HTML dosyasını kaydet
+    # HTML dosyasını kaydet
     with open("harita.html", "w", encoding="utf-8") as f:
         f.write(html_content)
 
